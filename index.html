@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CelengIn - Dashboard</title>
+    <style>
+        :root {
+            --bg-primary: #FFF0E5;
+            --maroon: #991B27;
+            --pink: #FBCFE8;
+            --text-dark: #801822;
+            /* Variabel warna untuk Badge Transaksi */
+            --green-light: #DEF7EC;
+            --green-text: #03543F;
+            --red-light: #FDE8E8;
+            --red-text: #9B1C1C;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: #F3F4F6;
+        }
+
+        /* Sidebar Styling */
+        aside {
+            width: 240px;
+            background-color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px 24px;
+            border-right: 1px solid #E5E7EB;
+            z-index: 10;
+        }
+
+        .logo img {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        .menu-list {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .menu-list li {
+            margin-bottom: 12px;
+        }
+
+        .menu-list a {
+            text-decoration: none;
+            color: #1F2937;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Efek aktif/hover pada menu */
+        .menu-list li a:hover,
+        .menu-list li.active a {
+            color: var(--maroon);
+        }
+
+        .user-profile {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #D1D5DB;
+            background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100');
+            background-size: cover;
+        }
+
+        .logout-btn {
+            text-decoration: none;
+            color: #4B5563;
+            font-size: 14px;
+        }
+
+        /* Main Content Styling */
+        main {
+            flex-grow: 1;
+            background-color: var(--bg-primary);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            overflow-y: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .welcome-text h1 {
+            font-size: 36px;
+            color: var(--maroon);
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .welcome-text p {
+            color: var(--text-dark);
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .balance-card {
+            background-color: var(--maroon);
+            color: #FFFFFF;
+            padding: 20px 30px;
+            border-radius: 16px;
+            min-width: 280px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .balance-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+
+        .balance-card .amount {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        /* Chart Card */
+        .chart-card {
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            padding: 40px;
+            flex-grow: 1;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 60px;
+            min-height: 300px;
+        }
+
+        .bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bar {
+            width: 90px;
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            transition: height 0.5s ease-out;
+        }
+
+        .bar.income {
+            background-color: var(--pink);
+            height: 70%;
+        }
+
+        .bar.outcome {
+            background-color: var(--maroon);
+            height: 50%;
+        }
+
+        .bar-label {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--maroon);
+        }
+
+        /* ==========================================================================
+           KOMPONEN BARU: Tombol Buka Celengan & Pop-Up PIN Modal
+           ========================================================================== */
+
+        /* Styling Tombol Pemicu */
+        .btn-buka {
+            background-color: var(--maroon);
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            box-shadow: 0 4px 6px rgba(153, 27, 39, 0.2);
+        }
+
+        .btn-buka:hover {
+            background-color: #801822;
+        }
+
+        /* Latar Belakang Gelap Pop-up (Hidden secara default) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Tampilkan Modal */
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Kotak Konten Pop-up */
+        .modal-box {
+            background-color: #FFFFFF;
+            padding: 30px;
+            border-radius: 20px;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.show .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-box h3 {
+            color: var(--maroon);
+            margin-bottom: 8px;
+            font-size: 22px;
+        }
+
+        .modal-box p {
+            color: #4B5563;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* Pesan status (sukses / gagal) */
+        .modal-message {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            min-height: 18px;
+        }
+
+        .modal-message.success {
+            color: var(--green-text);
+        }
+
+        .modal-message.error {
+            color: var(--red-text);
+        }
+
+        /* Input Form PIN */
+        .pin-input {
+            width: 100%;
+            padding: 14px;
+            font-size: 24px;
+            letter-spacing: 10px;
+            text-align: center;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            outline: none;
+            color: var(--text-dark);
+        }
+
+        .pin-input:focus {
+            border-color: var(--maroon);
+        }
+
+        /* Tombol di dalam Modal */
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-modal.submit {
+            background-color: var(--maroon);
+            color: white;
+        }
+
+        .btn-modal.cancel {
+            background-color: #F3F4F6;
+            color: #4B5563;
+        }
+    </style>
+</head>
+<body>
+    <aside>
+        <div>
+            <div class="logo">
+                <img src="{{ url_for('static', filename='Frame 1.png') }}" alt="Logo">
+            </div>
+            <ul class="menu-list">
+                <li class="active"><a href="/">Overview</a></li>
+                <li><a href="/transaction-history">Transaction History</a></li>
+                <li><a href="#">Settings</a></li>
+            </ul>
+        </div>
+        <div class="user-profile">
+            <div class="user-info">
+                <div class="avatar"></div>
+                <span>User</span>
+            </div>
+            <a href="#" class="logout-btn">[ &rarr; Log out</a>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <div class="welcome-text">
+                <h1>WELCOME USER!</h1>
+                <p>Here's your saving activity today</p>
+
+                <!-- Tombol Buka Celengan -->
+                <div class="buka-celengin">
+                    <button class="btn-buka" onclick="openPinModal()">🔓 Buka Celengan</button>
+                </div>
+            </div>
+
+            <div class="balance-card">
+                <h3>Balance</h3>
+                <div class="amount" id="balance-val">Rp xxxxx</div>
+            </div>
+        </header>
+
+        <div class="chart-card">
+            <div class="bar-wrapper">
+                <div class="bar income" id="income-bar"></div>
+                <div class="bar-label">Income</div>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar outcome" id="outcome-bar"></div>
+                <div class="bar-label">Outcome</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Pop-Up Modal Input PIN -->
+    <div class="modal-overlay" id="pinModal">
+        <div class="modal-box">
+            <h3>Masukkan PIN</h3>
+            <p>Silakan masukkan 4 digit PIN keamanan celengan Anda</p>
+            <div class="modal-message" id="pinMessage"></div>
+            <input type="password" class="pin-input" id="inputPin" maxlength="4" placeholder="••••" inputmode="numeric">
+            <div class="modal-buttons">
+                <button class="btn-modal cancel" onclick="closePinModal()">Batal</button>
+                <button class="btn-modal submit" onclick="verifyPin()">Verifikasi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openPinModal() {
+            document.getElementById('pinModal').classList.add('show');
+            document.getElementById('inputPin').value = ''; // Reset input
+            document.getElementById('pinMessage').textContent = '';
+            document.getElementById('pinMessage').className = 'modal-message';
+            document.getElementById('inputPin').focus();
+        }
+
+        function closePinModal() {
+            document.getElementById('pinModal').classList.remove('show');
+        }
+
+        async function verifyPin() {
+            const pin = document.getElementById('inputPin').value;
+            const messageEl = document.getElementById('pinMessage');
+
+            if (pin.length < 4) {
+                messageEl.textContent = 'PIN harus berisi 4 digit angka!';
+                messageEl.className = 'modal-message error';
+                return;
+            }
+
+            try {
+                // Kirim PIN ke API Flask untuk divalidasi (selanjutnya bisa diteruskan ke ESP32)
+                const response = await fetch('/api/verify-pin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: pin })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.status === 'success') {
+                    messageEl.textContent = result.message || 'PIN benar, celengan terbuka!';
+                    messageEl.className = 'modal-message success';
+                    setTimeout(closePinModal, 1200);
+                } else {
+                    messageEl.textContent = result.message || 'PIN salah, coba lagi.';
+                    messageEl.className = 'modal-message error';
+                }
+            } catch (error) {
+                messageEl.textContent = 'Gagal menghubungi server.';
+                messageEl.className = 'modal-message error';
+                console.error('Gagal verifikasi PIN:', error);
+            }
+        }
+
+        async function updateDashboardRealtime() {
+            try {
+                // Mengambil data saldo terkini dari API Flask
+                const response = await fetch('/api/dashboard');
+                const data = await response.json();
+
+                // 1. Update teks Saldo/Balance
+                const balanceElement = document.getElementById('balance-val');
+                if (balanceElement) {
+                    balanceElement.innerText = data.balance;
+                }
+
+                // 2. Update tinggi grafik batang
+                const incomeBar = document.getElementById('income-bar');
+                const outcomeBar = document.getElementById('outcome-bar');
+
+                if (incomeBar) incomeBar.style.height = data.income + '%';
+                if (outcomeBar) outcomeBar.style.height = data.outcome + '%';
+
+            } catch (error) {
+                console.error("Gagal memperbarui data dari server:", error);
+            }
+        }
+
+        // Jalankan pengecekan ke server Flask setiap 2 detik sekali
+        setInterval(updateDashboardRealtime, 2000);
+
+        // Jalankan juga sekali di awal saat halaman pertama kali dimuat
+        window.onload = updateDashboardRealtime;
+    </script>
+</body>
+</html>
